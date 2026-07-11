@@ -1,0 +1,297 @@
+/* ===========================
+   Google Font
+=========================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+/* ===========================
+   Body
+=========================== */
+
+body{
+
+    background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+
+    min-height:100vh;
+
+    color:white;
+}
+
+/* ===========================
+   Navbar
+=========================== */
+
+.navbar{
+
+    box-shadow:0px 5px 15px rgba(0,0,0,0.4);
+
+}
+
+.navbar-brand{
+
+    font-size:28px;
+
+    font-weight:bold;
+
+}
+
+/* ===========================
+   Hero Section
+=========================== */
+
+.hero{
+
+    text-align:center;
+
+    padding:30px;
+
+}
+
+.hero h1{
+
+    font-size:45px;
+
+    font-weight:bold;
+
+}
+
+.hero p{
+
+    font-size:20px;
+
+    color:#eeeeee;
+
+}
+
+/* ===========================
+   Cards
+=========================== */
+
+.card{
+
+    background:rgba(255,255,255,0.15);
+
+    backdrop-filter:blur(15px);
+
+    border:none;
+
+    border-radius:20px;
+
+    color:white;
+
+}
+
+.card-header{
+
+    font-size:22px;
+
+    font-weight:bold;
+
+    text-align:center;
+
+}
+
+/* ===========================
+   Labels
+=========================== */
+
+label{
+
+    font-weight:600;
+
+    margin-bottom:6px;
+
+}
+
+/* ===========================
+   Input Boxes
+=========================== */
+
+.form-control{
+
+    height:50px;
+
+    border-radius:12px;
+
+    border:none;
+
+    background:rgba(255,255,255,0.85);
+
+    font-size:16px;
+
+}
+
+.form-control:focus{
+
+    box-shadow:0 0 10px cyan;
+
+    border:none;
+
+}
+
+/* ===========================
+   Button
+=========================== */
+
+.btn-primary{
+
+    background:#00b894;
+
+    border:none;
+
+    width:220px;
+
+    height:55px;
+
+    font-size:20px;
+
+    font-weight:bold;
+
+    border-radius:30px;
+
+    transition:.4s;
+
+}
+
+.btn-primary:hover{
+
+    background:#0984e3;
+
+    transform:scale(1.05);
+
+}
+
+/* ===========================
+   Result Card
+=========================== */
+
+h2{
+
+    font-weight:bold;
+
+}
+
+.text-success{
+
+    font-size:55px;
+
+    font-weight:bold;
+
+}
+
+.text-danger{
+
+    font-size:30px;
+
+}
+
+.text-warning{
+
+    font-size:30px;
+
+}
+
+/* ===========================
+   Tips
+=========================== */
+
+ul{
+
+    list-style:square;
+
+    font-size:18px;
+
+}
+
+li{
+
+    margin:12px 0;
+
+}
+
+/* ===========================
+   Images
+=========================== */
+
+img{
+
+    width:100%;
+
+    border-radius:18px;
+
+    transition:.4s;
+
+    box-shadow:0px 5px 20px rgba(0,0,0,.4);
+
+}
+
+img:hover{
+
+    transform:scale(1.03);
+
+}
+
+/* ===========================
+   Footer
+=========================== */
+
+footer{
+
+    margin-top:60px;
+
+    font-size:18px;
+
+}
+
+/* ===========================
+   Alert
+=========================== */
+
+.alert{
+
+    font-size:20px;
+
+    text-align:center;
+
+    border-radius:15px;
+
+}
+
+/* ===========================
+   Responsive
+=========================== */
+
+@media(max-width:768px){
+
+.hero h1{
+
+    font-size:32px;
+
+}
+
+.hero p{
+
+    font-size:18px;
+
+}
+
+.text-success{
+
+    font-size:40px;
+
+}
+
+.btn-primary{
+
+    width:100%;
+
+}
+
+}

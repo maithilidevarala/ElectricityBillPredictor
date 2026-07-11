@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-2xl w-full mx-auto px-4">
+    <div class="bg-slate-950 p-8 rounded-3xl border border-slate-800/80 shadow-2xl">
+        <div class="mb-6">
+            <h2 class="text-lg font-bold text-white tracking-tight">Telemetry Input Configuration Matrix</h2>
+            <p class="text-xs text-slate-400 mt-1">Provide target tracking variable states to query the underlying model.</p>
+        </div>
+        
+        {% if error %}<div class="p-3 text-xs bg-rose-500/10 border border-rose-500/20 rounded-xl text-rose-400 mb-4 font-mono">{{ error }}</div>{% endif %}
+
+        <form action="/predict" method="POST" class="space-y-4 font-mono text-xs">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-[10px] uppercase text-slate-400 mb-1">Units Consumed (kWh)</label>
+                    <input type="number" step="any" name="units" required class="w-full rounded-xl border border-slate-800 bg-slate-900/50 px-4 py-2.5 text-white outline-none focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-[10px] uppercase text-slate-400 mb-1">Family Members Count</label>
+                    <input type="number" name="family" required class="w-full rounded-xl border border-slate-800 bg-slate-900/50 px-4 py-2.5 text-white outline-none focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-[10px] uppercase text-slate-400 mb-1">Active Appliance Units</label>
+                    <input type="number" name="appliances" required class="w-full rounded-xl border border-slate-800 bg-slate-900/50 px-4 py-2.5 text-white outline-none focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-[10px] uppercase text-slate-400 mb-1">AC Runtime Hours/Day</label>
+                    <input type="number" step="any" name="ac" required class="w-full rounded-xl border border-slate-800 bg-slate-900/50 px-4 py-2.5 text-white outline-none focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-[10px] uppercase text-slate-400 mb-1">Fan Draw Cycles Hours/Day</label>
+                    <input type="number" step="any" name="fan" required class="w-full rounded-xl border border-slate-800 bg-slate-900/50 px-4 py-2.5 text-white outline-none focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-[10px] uppercase text-slate-400 mb-1">Electricity Tariff Metric (₹)</label>
+                    <input type="number" step="any" name="tariff" required class="w-full rounded-xl border border-slate-800 bg-slate-900/50 px-4 py-2.5 text-white outline-none focus:border-blue-500">
+                </div>
+            </div>
+            <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-500 font-bold text-white uppercase rounded-xl tracking-wider transition-all shadow-md">Execute Matrix Inference Pipeline</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
