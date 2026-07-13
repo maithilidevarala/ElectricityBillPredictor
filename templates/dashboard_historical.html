@@ -1,39 +1,73 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="max-w-6xl w-full mx-auto px-4 space-y-6">
+<div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    
     <div class="flex justify-between items-center border-b border-slate-800 pb-4">
         <div>
-            <h2 class="text-xl font-bold text-white">Telemetry Historical Data Hub</h2>
-            <p class="text-xs text-slate-500 font-mono">Complete historical profile run logs committed to SQLite infrastructure schemas.</p>
+            <h2 class="text-xl font-bold text-white">Advanced History Engine Network</h2>
+            <p class="text-xs text-slate-500 font-mono">Click <b class="text-amber-400">Volt Analysis</b> to map out the charts for that specific row entry instantly.</p>
         </div>
-        <button onclick="window.print();" class="px-3 py-1.5 border border-slate-800 bg-slate-950 rounded-xl text-xs font-mono text-slate-400 hover:text-white">Print Audit Transcript</button>
+        <div class="flex gap-4">
+            <a href="/" class="bg-blue-600 hover:bg-blue-500 text-white font-mono text-xs font-bold px-4 py-2 rounded-xl transition-all">New Run Matrix</a>
+            <a href="/logout" class="bg-rose-950/40 hover:bg-rose-900 border border-rose-500/30 text-rose-400 font-mono text-xs font-bold px-4 py-2 rounded-xl transition-all">Secure Logout</a>
+        </div>
     </div>
 
-    <div class="bg-slate-950 border border-slate-800/80 rounded-2xl p-4">
-        <input type="text" id="logSearch" placeholder="Filter logging matrix rows..." class="w-full md:w-72 px-4 py-2 bg-slate-900 border border-slate-800 rounded-xl text-xs outline-none focus:border-indigo-500 font-mono mb-4 text-white">
-        
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800/80">
+            <h4 id="chart-title-1" class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-4">Volt Matrix Consumption Distribution</h4>
+            <div class="relative w-full h-64"><canvas id="historyVoltBarChart"></canvas></div>
+        </div>
+        <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800/80">
+            <h4 id="chart-title-2" class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-4">Volt Isolated Coordinate Placement</h4>
+            <div class="relative w-full h-64"><canvas id="historyVoltScatterChart"></canvas></div>
+        </div>
+    </div>
+
+    <div id="data-matrix" 
+         data-base-units="{{ hist_units|tojson|safe if hist_units else '[]' }}"
+         data-base-bills="{{ hist_bills|tojson|safe if hist_bills else '[]' }}">
+    </div>
+
+    <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800/80">
+        <h4 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-4">Complete System History Track Logs</h4>
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs font-mono border-collapse" id="historyTable">
+            <table class="w-full text-left text-xs font-mono">
                 <thead>
                     <tr class="border-b border-slate-800 text-slate-500">
-                        <th class="pb-3">Timestamp Node</th>
-                        <th class="pb-3">Units Profile</th>
-                        <th class="pb-3">Load Config Array (AC/Fan/Appliances)</th>
-                        <th class="pb-3">Tariff Index</th>
-                        <th class="pb-3 text-right">Inferred Expense Trace</th>
+                        <th class="pb-2">Timestamp Node</th>
+                        <th class="pb-2">Units (kWh)</th>
+                        <th class="pb-2">Cost Value</th>
+                        <th class="pb-2 text-center">Interactive Drilldown Arrays</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-900 text-slate-300">
-                    {% for row in logs %}
-                    <tr class="hover:bg-slate-900/30 transition-all search-row">
-                        <td class="py-3 text-slate-500">{{ row.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
-                        <td class="py-3 font-bold text-white">{{ row.units }} kWh</td>
-                        <td class="py-3">{{ row.ac_hours }}h AC | {{ row.fan_hours }}h Fan | {{ row.appliances }} Units</td>
-                        <td class="py-3">₹{{ row.tariff }}</td>
-                        <td class="py-3 text-right font-bold text-indigo-400">₹{{ row.predicted_bill }}</td>
+                    {% for item in history %}
+                    <tr class="hover:bg-slate-900/30 transition-colors">
+                        <td class="py-3 text-slate-500">{{ item.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td class="py-3 font-bold text-white">{{ item.units }} kWh</td>
+                        <td class="py-3 text-emerald-400 font-bold">₹{{ item.predicted_bill }}</td>
+                        <td class="py-3 flex justify-center gap-3">
+                            <button type="button"
+                                    class="volt-btn bg-amber-500/10 border border-amber-500/30 text-amber-400 px-3 py-1 rounded-lg text-[11px] font-bold hover:bg-amber-500/20 transition-all"
+                                    data-time="{{ item.timestamp.strftime('%M:%S') }}"
+                                    data-units="{{ item.units }}"
+                                    data-ac="{{ item.ac_hours }}"
+                                    data-fan="{{ item.fan_hours }}"
+                                    data-bill="{{ item.predicted_bill }}">
+                                Volt Analysis
+                            </button>
+                            <form action="/delete-log/{{ item.id }}" method="POST" onsubmit="return confirm('Permanently erase matrix element node?');" class="inline">
+                                <button type="submit" class="bg-rose-500/10 border border-rose-500/30 text-rose-400 px-3 py-1 rounded-lg text-[11px] font-bold hover:bg-rose-500/20 transition-all">
+                                    Delete
+                                </button>
+                            </form>
+                        </td>
                     </tr>
                     {% else %}
-                    <tr><td colspan="5" class="py-4 text-center text-slate-600">No session parameters found inside database registries.</td></tr>
+                    <tr>
+                        <td colspan="4" class="py-8 text-center text-slate-600">No telemetry log configurations mapped inside database context schemas.</td>
+                    </tr>
                     {% endfor %}
                 </tbody>
             </table>
@@ -42,12 +76,90 @@
 </div>
 
 <script>
-    document.getElementById('logSearch').addEventListener('keyup', function() {
-        let value = this.value.toLowerCase();
-        let rows = document.querySelectorAll('.search-row');
-        rows.forEach(row => {
-            row.style.display = row.innerText.toLowerCase().includes(value) ? '' : 'none';
-        });
+    let voltBarChart = null;
+    let voltScatterChart = null;
+
+    document.addEventListener("DOMContentLoaded", function() {
+        const matrix = document.getElementById('data-matrix');
+        if (!matrix) return;
+
+        const baseUnits = JSON.parse(matrix.getAttribute('data-base-units') || '[]');
+        const baseBills = JSON.parse(matrix.getAttribute('data-base-bills') || '[]');
+
+        Chart.defaults.color = '#64748b';
+        Chart.defaults.borderColor = '#1e293b';
+
+        // Core chart initialization function
+        window.renderVoltCharts = function(units, ac, fan, bill, labelTime) {
+            // Update labels
+            document.getElementById('chart-title-1').innerText = `Volt Matrix Breakdown (Run @ ${labelTime})`;
+            document.getElementById('chart-title-2').innerText = `Volt Spatial Coordinate Placement (Run @ ${labelTime})`;
+
+            // 1. Destroy and reconstruct Bar Chart
+            if (voltBarChart) voltBarChart.destroy();
+            voltBarChart = new Chart(document.getElementById('historyVoltBarChart').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['Units Block', 'AC Allocation', 'Fan Matrix'],
+                    datasets: [{
+                        label: 'Historical Node Profile Status',
+                        data: [units, ac * 12, fan * 12],
+                        backgroundColor: ['#f59e0b', '#3b82f6', '#10b981'],
+                        borderRadius: 6
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            // 2. Destroy and reconstruct Scatter Chart
+            if (voltScatterChart) voltScatterChart.destroy();
+            voltScatterChart = new Chart(document.getElementById('historyVoltScatterChart').getContext('2d'), {
+                type: 'scatter',
+                data: {
+                    datasets: [
+                        {
+                            label: 'System Matrix Records Dataset',
+                            data: baseUnits.slice(0, 120).map((u, i) => ({ x: u, y: baseBills[i] })),
+                            backgroundColor: 'rgba(30, 41, 59, 0.5)'
+                        },
+                        {
+                            label: 'Isolated Record Placement',
+                            data: [{ x: units, y: bill }],
+                            backgroundColor: '#f59e0b',
+                            pointRadius: 11
+                        }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        };
+
+        // Fire off first chart generation with the first button data context available (if entries exist)
+        const firstBtn = document.querySelector('.volt-btn');
+        if (firstBtn) {
+            firstBtn.click();
+        }
+    });
+
+    // Event capture interceptor to dynamically refresh chart configurations
+    document.addEventListener("click", function(e) {
+        if (e.target && e.target.classList.contains("volt-btn")) {
+            const btn = e.target;
+            const u = Number(btn.getAttribute('data-units'));
+            const a = Number(btn.getAttribute('data-ac'));
+            const f = Number(btn.getAttribute('data-fan'));
+            const b = Number(btn.getAttribute('data-bill'));
+            const t = btn.getAttribute('data-time');
+
+            // Trigger safe internal functional cross-origin rewrite updates
+            if (window.renderVoltCharts) {
+                window.renderVoltCharts(u, a, f, b, t);
+                
+                // Highlight active button layout styling
+                document.querySelectorAll('.volt-btn').forEach(el => el.classList.remove('bg-amber-500', 'text-slate-950'));
+                btn.classList.add('bg-amber-500', 'text-slate-950');
+            }
+        }
     });
 </script>
 {% endblock %}

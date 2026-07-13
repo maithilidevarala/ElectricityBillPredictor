@@ -1,27 +1,41 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="max-w-4xl w-full mx-auto px-4 font-mono text-xs text-slate-400 space-y-6">
-    <div class="bg-slate-950 p-8 rounded-2xl border border-slate-800/80 space-y-4">
-        <h2 class="text-lg font-bold text-white tracking-tight font-sans">VoltAnalytics Platform Whitepaper</h2>
-        <p class="leading-relaxed">This architectural deployment demonstrates an end-to-end Machine Learning pipeline utilizing Python frameworks paired with a modern UI presentation layer. It features model training workflows, a production backend web framework, dynamic front-end data visualization interfaces, and secure persistent relational database states.</p>
-        
-        <hr class="border-slate-900 my-4">
+<div class="max-w-4xl w-full mx-auto px-4 py-8 space-y-12">
+    
+    <div class="text-center space-y-4">
+        <span class="px-3 py-1 text-[10px] uppercase font-mono tracking-widest border border-blue-500/30 bg-blue-500/10 text-blue-400 rounded-full">Core Neural Platform Analytics</span>
+        <h1 class="text-4xl font-extrabold text-white tracking-tight sm:text-5xl">Electricity Bill Predictor Core</h1>
+        <p class="text-sm text-slate-400 max-w-xl mx-auto font-mono">An advanced analytics suite bridging Machine Learning regression models with interactive data persistence layers.</p>
+    </div>
 
-        <h3 class="text-sm font-bold text-indigo-400 uppercase tracking-wider">1. Algorithmic Framework Profile</h3>
-        <p class="leading-relaxed">The underlying analytics system leverages a standard multiple linear regression algorithm, modeling relationships between independent input parameters and target output outcomes ($Y$). The primary equation is defined as follows:</p>
-        <div class="p-3 bg-slate-900 text-slate-200 rounded-xl font-bold border border-slate-800 my-2">
-            $$Y = \beta_0 + \beta_1 X_1 + \beta_2 X_2 + \beta_3 X_3 + \beta_4 X_4 + \beta_5 X_5 + \beta_6 X_6 + \epsilon$$
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800/80 space-y-3">
+            <div class="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-400 font-bold font-mono text-xs">01</div>
+            <h3 class="text-base font-bold text-white font-mono">Adaptive ML Inference Engines</h3>
+            <p class="text-xs text-slate-400 font-mono leading-relaxed">Utilizes highly tuned scikit-learn regression workflows to infer outlays directly from your consumption parameters.</p>
         </div>
 
-        <h3 class="text-sm font-bold text-indigo-400 uppercase tracking-wider mt-4">2. Feature Pipeline Specification Matrix</h3>
-        <p class="leading-relaxed">Six critical variable features are passed through vectorization stages during execution routines:</p>
-        <ul class="list-disc pl-5 space-y-1.5 mt-2">
-            <li><strong class="text-white">Units_Consumed ($X_1$):</strong> Total active volume overhead measured in kilowatt-hours (kWh).</li>
-            <li><strong class="text-white">Family_Members ($X_2$):</strong> Total resident counts acting as demographic load multipliers.</li>
-            <li><strong class="text-white">Appliances ($X_3$):</strong> Connected operational device arrays.</li>
-            <li><strong class="text-white">AC_Hours ($X_4$) & Fan_Hours ($X_5$):</strong> High-draw inductive load hours tracking continuous usage patterns.</li>
-            <li><strong class="text-white">Tariff ($X_6$):</strong> Core financial localization pricing modifier constraints.</li>
-        </ul>
+        <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800/80 space-y-3">
+            <div class="w-8 h-8 rounded-lg bg-purple-500/10 flex items-center justify-center text-purple-400 font-bold font-mono text-xs">02</div>
+            <h3 class="text-base font-bold text-white font-mono">Isolated User State Memory</h3>
+            <p class="text-xs text-slate-400 font-mono leading-relaxed">Secured via encrypted session parameters and isolated database tables, mapping out historical insights unique to your profile.</p>
+        </div>
+    </div>
+
+    <div class="bg-slate-950 p-8 rounded-2xl border border-slate-800/80 space-y-6">
+        <div class="border-b border-slate-800 pb-3">
+            <h4 class="text-xs font-semibold text-slate-300 uppercase tracking-wider font-mono">Platform Ecosystem Blueprints</h4>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center font-mono text-xs">
+            <div class="p-4 bg-slate-900/60 border border-slate-800/60 rounded-xl"><span class="text-blue-400 font-bold block">Flask</span>Backend Layer</div>
+            <div class="p-4 bg-slate-900/60 border border-slate-800/60 rounded-xl"><span class="text-indigo-400 font-bold block">SQLite</span>Database Layer</div>
+            <div class="p-4 bg-slate-900/60 border border-slate-800/60 rounded-xl"><span class="text-emerald-400 font-bold block">Chart.js</span>Visualization</div>
+            <div class="p-4 bg-slate-900/60 border border-slate-800/60 rounded-xl"><span class="text-amber-400 font-bold block">Tailwind</span>Interface Styling</div>
+        </div>
+    </div>
+
+    <div class="text-center">
+        <a href="/" class="inline-block bg-blue-600 hover:bg-blue-500 text-white font-mono text-xs font-bold px-6 py-3 rounded-xl transition-all shadow-lg">Return to Command Node Hub</a>
     </div>
 </div>
 {% endblock %}

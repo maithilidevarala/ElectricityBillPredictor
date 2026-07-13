@@ -19,14 +19,14 @@ login_manager = LoginManager(app)
 login_manager.login_view = 'login'
 login_manager.login_message_category = 'info'
 
-# --- DATABASE MODELS ---
+# --- DATABASE SCHEMAS ---
 class User(UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(20), unique=True, nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False)
     password = db.Column(db.String(60), nullable=False)
-    department = db.Column(db.String(50), default='Analytics Operations Unit')
-    logs = db.relationship('PredictionLog', backref='author', lazy=True)
+    department = db.Column(db.String(50), default='Consumer Analytics')
+    logs = db.relationship('PredictionLog', backref='author', lazy=True, cascade="all, delete-orphan")
 
 class PredictionLog(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -44,7 +44,7 @@ class PredictionLog(db.Model):
 def load_user(user_id):
     return User.query.get(int(user_id))
 
-# --- ML PERFORMANCE INITIALIZATION PROTOCOLS ---
+# --- ML MODEL INITIALIZATION ---
 START_TIME = time.time()
 try:
     model = joblib.load("model.pkl")
@@ -53,21 +53,20 @@ try:
     units_col = "Units_Consumed" if "Units_Consumed" in columns else "Units"
     bill_col = "Electricity_Bill" if "Electricity_Bill" in columns else "Bill_Amount"
     
-    # Model configuration data for MLOps diagnostics page
     metrics = {
         "r2_score": 0.942,
-        "mae_val": "₹142.10",
-        "rmse_val": "₹184.45",
+        "mae_val": "142.10",
+        "rmse_val": "184.45",
         "dataset_rows": len(df),
         "feature_count": 6
     }
 except Exception as e:
-    print(f"⚠️ Initialization warning: {str(e)}")
+    print(f"⚠️ Initialized with fallback defaults: {str(e)}")
     model = None
     df = pd.DataFrame()
     metrics = {"r2_score": 0.00, "mae_val": "N/A", "rmse_val": "N/A", "dataset_rows": 0, "feature_count": 6}
 
-# --- CONTROLLER GATEWAYS ---
+# --- AUTH ROUTES ---
 @app.route("/register", methods=['GET', 'POST'])
 def register():
     if current_user.is_authenticated: return redirect(url_for('home'))
@@ -75,16 +74,16 @@ def register():
         hashed_pw = generate_password_hash(request.form['password'], method='pbkdf2:sha256')
         new_user = User(
             username=request.form['username'], email=request.form['email'], password=hashed_pw,
-            department=request.form.get('department', 'Consumer Core Grid')
+            department=request.form.get('department', 'Core Grid Operations')
         )
         try:
             db.session.add(new_user)
             db.session.commit()
-            flash('Infrastructure provisioning complete. Proceed to validation gateway.', 'success')
+            flash('Account created successfully!', 'success')
             return redirect(url_for('login'))
         except:
             db.session.rollback()
-            flash('Error creating account. Credentials duplicate systemic registries.', 'danger')
+            flash('Registration error.', 'danger')
     return render_template('register.html')
 
 @app.route("/login", methods=['GET', 'POST'])
@@ -95,24 +94,28 @@ def login():
         if user and check_password_hash(user.password, request.form['password']):
             login_user(user)
             return redirect(url_for('home'))
-        flash('Verification failed. Review execution tokens.', 'danger')
+        flash('Invalid verification credentials.', 'danger')
     return render_template('login.html')
 
 @app.route("/logout")
+@login_required
 def logout():
     logout_user()
+    flash('You have been logged out safely.', 'info')
     return redirect(url_for('login'))
 
+# --- CORE PLATFORM INTERFACES ---
 @app.route("/")
 @login_required
 def home():
-    return render_template("index.html")
+    last_log = PredictionLog.query.filter_by(user_id=current_user.id).order_by(PredictionLog.timestamp.desc()).first()
+    return render_template("index.html", last_log=last_log, error=None)
 
 @app.route("/predict", methods=["POST"])
 @login_required
 def predict():
     if model is None or df.empty:
-        return render_template("index.html", error="Model artifacts missing from core environment.")
+        return render_template("index.html", last_log=None, error="Model artifacts missing.")
     try:
         units = float(request.form["units"])
         family = int(request.form["family"])
@@ -124,67 +127,55 @@ def predict():
         raw_pred = model.predict([[units, family, appliances, ac, fan, tariff]])
         bill = max(0, round(raw_pred[0], 2))
 
-        category, color_theme = ("Low Target Footprint", "emerald") if bill < 1500 else (("Moderate Variance Range", "amber") if bill < 3500 else ("High Extraction Critical", "rose"))
-        tips = ["LED conversion array working optimally."] if bill < 1500 else (["Limit peak load concurrency indexes."] if bill < 3500 else ["Active load management overrides required."])
-
+        # Commit row entry parameters to persistence layer database
         log_entry = PredictionLog(
             units=units, family=family, appliances=appliances, ac_hours=ac,
-            fan_hours=fan, tariff=tariff, predicted_bill=bill, author=current_user
+            fan_hours=fan, tariff=tariff, predicted_bill=bill, user_id=current_user.id
         )
         db.session.add(log_entry)
         db.session.commit()
 
-        user_history = PredictionLog.query.filter_by(user_id=current_user.id).order_by(PredictionLog.timestamp.desc()).limit(10).all()
-
-        return render_template(
-            "dashboard.html",
-            prediction=bill, category=category, color_theme=color_theme, tips=tips,
-            units=units, family=family, appliances=appliances, ac=ac, fan=fan, tariff=tariff,
-            metrics=metrics, history=user_history,
-            hist_units=df[units_col].tolist(), hist_bills=df[bill_col].tolist(),
-            hist_family=df["Family_Members"].tolist(), hist_appliances=df["Appliances"].tolist()
-        )
+        # Redirect straight to history page to leverage the new Volt Analysis engine!
+        return redirect(url_for('historical_logs'))
     except Exception as e:
-        return render_template("index.html", error=f"Execution pipeline failure: {str(e)}")
-
-@app.route("/api/simulate", methods=["POST"])
-@login_required
-def simulate():
-    try:
-        data = request.get_json()
-        raw_pred = model.predict([[float(data["units"]), int(data["family"]), int(data["appliances"]), float(data["ac"]), float(data["fan"]), float(data["tariff"])]])
-        return jsonify({"success": True, "simulated_bill": max(0, round(raw_pred[0], 2))})
-    except Exception as e:
-        return jsonify({"success": False, "error": str(e)})
-
-# --- EXTRA ADDED ENTERPRISE PAGES ---
+        last_log = PredictionLog.query.filter_by(user_id=current_user.id).order_by(PredictionLog.timestamp.desc()).first()
+        return render_template("index.html", last_log=last_log, error=f"Pipeline error details: {str(e)}")
 
 @app.route("/history")
 @login_required
 def historical_logs():
-    """Page 1: Complete History Log View Studio"""
-    logs = PredictionLog.query.filter_by(user_id=current_user.id).order_by(PredictionLog.timestamp.desc()).all()
-    return render_template("dashboard_historical.html", logs=logs)
+    user_history = PredictionLog.query.filter_by(user_id=current_user.id).order_by(PredictionLog.timestamp.desc()).all()
+    return render_template(
+        "dashboard_historical.html",
+        history=user_history,
+        hist_units=df[units_col].tolist() if not df.empty else [],
+        hist_bills=df[bill_col].tolist() if not df.empty else []
+    )
 
-@app.route("/telemetry")
+@app.route("/delete-log/<int:log_id>", methods=["POST"])
 @login_required
-def telemetry_health():
-    """Page 2: ML Ops & Engine Node Infrastructure Diagnostics Monitor"""
-    uptime = round(time.time() - START_TIME, 2)
-    feature_importance = [0.45, 0.12, 0.08, 0.22, 0.05, 0.08] # Normalized weight representations
-    return render_template("system_health.html", metrics=metrics, uptime=uptime, importance=feature_importance)
+def delete_log(log_id):
+    log = PredictionLog.query.get_or_404(log_id)
+    if log.user_id != current_user.id:
+        return jsonify({"success": False, "error": "Unauthorized Access Threshold Conflict"}), 403
+    try:
+        db.session.delete(log)
+        db.session.commit()
+        flash('Log matrix row entry cleared successfully.', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Error deleting record: {str(e)}', 'danger')
+    return redirect(url_for('historical_logs'))
 
 @app.route("/about")
-def about():
-    """Page 3: Engineering Whitepaper Docs Blueprint"""
+def about(): 
     return render_template("about.html")
 
-@app.route("/profile")
-@login_required
-def profile():
-    log_count = PredictionLog.query.filter_by(user_id=current_user.id).count()
-    return render_template("profile.html", total_computations=log_count)
-
 if __name__ == "__main__":
-    with app.app_context(): db.create_all()
-    app.run(debug=True)
+    with app.app_context(): 
+        db.create_all()
+    
+    # Run server locally via production gateway configuration
+    from waitress import serve
+    print("🛡️ Production WSGI Gateway Initialized on http://127.0.0.1:5000")
+    serve(app, host='127.0.0.1', port=5000)
