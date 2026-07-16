@@ -34,3 +34,10 @@ instance/
 # Ignore system-specific files
 .DS_Store
 Thumbs.db
+
+
+*.mp4
+*.avi
+*.mov
+model.pkl
+database.db
